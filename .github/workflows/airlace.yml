@@ -1,0 +1,94 @@
+name: AirLace Android and Windows
+run-name: AirLace ${{ github.ref_name }} (attempt ${{ github.run_attempt }})
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: airlace-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.14'
+          cache: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare image converter
+        run: python -m pip install --disable-pip-version-check Pillow==11.3.0
+      - name: Build and test Windows receiver
+        shell: pwsh
+        run: ./windows/build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: |
+            windows/AirLace-Windows-x64.exe
+            windows/NOTICE-Windows.txt
+          if-no-files-found: error
+          retention-days: 2
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    outputs:
+      version: ${{ steps.metadata.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify version and test monitoring policy
+        id: metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/check-public-tree.py
+          python3 tools/check-brand.py
+          version=$(sed -n "s/^ *versionName '\([0-9.]*\)'/\1/p" app/build.gradle)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          javac -d "$RUNNER_TEMP/checks" app/src/main/java/br/app/wifilivresp/RecoveryPolicy.java tools/RecoveryPolicyTest.java
+          java -cp "$RUNNER_TEMP/checks" br.app.wifilivresp.RecoveryPolicyTest
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.14'
+          cache-dependency-path: tunnel/go.sum
+      - name: Verify local TCP and UDP tunnel, then build both ARM libraries
+        run: |
+          (cd tunnel && go test -mod=readonly -timeout 30s ./...)
+          bash tunnel/build.sh
+          bash tools/notices.sh
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-read-only: false
+      - name: Test, lint and build unsigned release
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -e "$ANDROID_HOME/platforms/android-35/android.jar" || ! -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-35' 'build-tools;35.0.0'
+          fi
+          gradle --no-daemon :app:testReleaseUnitTest :app:assembleRelease :app:lintRelease
+          cp app/build/outputs/apk/release/app-release-unsigned.apk unsigned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-internal
+          path: unsigned.apk
+          retention-days: 1
+          if-no-files-found: error
