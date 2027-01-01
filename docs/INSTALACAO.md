@@ -21,3 +21,7 @@ A transferência usa o acesso de depuração da versão antiga e uma tela tempor
 Sem ADB, use a edição antiga para consultar os valores e configure a nova uma vez. Pareie novamente os receptores se não copiar as chaves. Nas versões posteriores da edição permanente, a migração deixa de ser necessária.
 
 Veja o [guia de compartilhamento](PREVIA.md) e a [verificação de assinatura](BUILD-SECURITY.md).
+
+## Atualizações a partir da 2.4.2
+
+A atualização integrada está disponível em **Atualizações**. Para migrar da 2.4.1 para 2.4.2, ainda instale o APK oficial por cima (ou execute o novo EXE com a edição antiga encerrada). A partir daí, use a seção integrada. Confirme a instalação no sistema; Fire OS pode exigir permissão para fontes externas ou o uso de ADB. Veja [ATUALIZACOES.md](ATUALIZACOES.md).

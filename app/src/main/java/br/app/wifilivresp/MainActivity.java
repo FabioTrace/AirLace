@@ -62,7 +62,7 @@ public final class MainActivity extends Activity {
     private TextView historyToggle, intervalLink;
     private LinearLayout historyList;
     private ProgressBar busyIndicator;
-    private Button authenticate;
+    private Button authenticate, updatesButton;
     private LinearLayout diagnosticContents;
     private TextView diagnosticStatus, notificationAccessStatus, diagnosticHeading;
     private EditText diagnosticMinutes;
@@ -105,6 +105,8 @@ public final class MainActivity extends Activity {
         setContentView(scroller);
 
         buildHeader(canvas);
+        updatesButton=outlineButton("Atualizações");
+        canvas.addView(updatesButton,new LinearLayout.LayoutParams(-1,dp(42)));
         space(canvas, 12);
         buildControls(canvas);
         space(canvas, 12);
@@ -139,7 +141,7 @@ public final class MainActivity extends Activity {
         line.addView(names, new LinearLayout.LayoutParams(0, -2, 1f));
         text(names, "AirLace", 22, WHITE, true);
         text(names, "Conectividade · acesso · compartilhamento", 11, MUTED, false);
-        TextView version = text(line, "v2.4.1", 11, MUTED, true);
+        TextView version = text(line, "v"+UpdateChecks.version(this), 11, MUTED, true);
         version.setGravity(Gravity.CENTER);
         version.setPadding(dp(10), dp(6), dp(10), dp(6));
         version.setBackground(background(SURFACE, 11, STROKE));
@@ -939,6 +941,7 @@ public final class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         if (isFinishing()) return;
+        UpdateChecks.badge(this,updatesButton);
         handler.removeCallbacks(tick);
         handler.post(tick);
     }

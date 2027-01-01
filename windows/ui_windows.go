@@ -24,6 +24,7 @@ var (
  root,title,explain,pin,action,network,smallFont,bigFont,pinFont,background uintptr
  icon uintptr
  requests=make(chan string,3)
+ exitSignal=make(chan struct{})
  updates=make(chan screen,8)
  closing atomic.Bool
  generation atomic.Uint64
@@ -37,13 +38,16 @@ func display(view screen){
  select {case updates<-view:post.Call(root,refresh,0,0);default:}
 }
 
+func beginExit(label string){
+ if closing.CompareAndSwap(false,true){generation.Add(1);put(title,label);close(exitSignal);if updateCancel!=nil{updateCancel()}}
+}
 func run(){
  defer post.Call(root,done,0,0)
  id,err:=loadIdentity()
- if err!=nil{display(screen{"Perfil indisponível","O Windows não conseguiu abrir a chave deste usuário.","","Fechar"});<-requests;return}
+ if err!=nil{display(screen{"Perfil indisponível","O Windows não conseguiu abrir a chave deste usuário.","","Fechar"});select{case <-requests:case <-exitSignal:};return}
  if len(os.Args)>1 && os.Args[1]=="--automatic" && id.trusted==""{
   display(screen{"Primeira conexão","Conecte à DIRECT-LK e clique em Conectar.","","Conectar"})
-  if <-requests=="exit"{return}
+  select{case <-exitSignal:return;case request:=<-requests:if request=="exit"{return}}
  }
  var active *driver.Adapter
  var candidate offer
@@ -60,6 +64,7 @@ func run(){
  if !enabled{update(screen{"Desconectado","Recepção pausada. Clique em Conectar para reativar.","","Conectar"})}
  for {
   select{
+  case <-exitSignal:return
   case input:=<-requests:
    if input=="exit"{return}
    switch input{
@@ -145,12 +150,16 @@ func callback(hwnd uintptr,msg uint32,wp,lp uintptr)uintptr{
  case refresh:
   select{case s:=<-updates:put(title,s.heading);put(explain,s.info);put(pin,s.code);put(action,s.button);actionLabel=s.button;default:}
   return 0
+ case updateMessage:handleUpdateEvent();return 0
+ case 0x06:
+  if wp&65535!=0&&updateButton!=0&&!closing.Load(){startUpdateCheck(false)}
  case 0x111:
   switch wp&65535{
   case 1:generation.Add(1);select{case requests<-actionLabel:default:}
   case 3:toggleStartup()
+  case 5:popupUpdates()
   case 4:
-   if closing.CompareAndSwap(false,true){generation.Add(1);put(title,"Encerrando…");select{case requests<-"exit":default:}}
+   beginExit("Encerrando…")
   case 2:shell.NewProc("ShellExecuteW").Call(hwnd,uintptr(unsafe.Pointer(ptr("open"))),uintptr(unsafe.Pointer(ptr("ms-availablenetworks:"))),0,0,1)
   }
   return 0
@@ -162,7 +171,7 @@ func callback(hwnd uintptr,msg uint32,wp,lp uintptr)uintptr{
   return background
  case 0x10:
   if autorun{ui.NewProc("ShowWindow").Call(root,6);return 0}
-  if closing.CompareAndSwap(false,true){generation.Add(1);put(title,"Encerrando…");select{case requests<-"exit":default:}}
+  beginExit("Encerrando…")
   return 0
  case done:ui.NewProc("DestroyWindow").Call(hwnd);return 0
  case 2:ui.NewProc("PostQuitMessage").Call(0);return 0
@@ -172,6 +181,7 @@ func callback(hwnd uintptr,msg uint32,wp,lp uintptr)uintptr{
 func main(){
  runtime.LockOSThread()
  defer runtime.UnlockOSThread()
+ if !afterUpdate(){messageBox("A edição anterior ainda está aberta. Feche-a e abra o novo executável.",0x30);return}
  cls:=ptr("LinkKeepDesktop")
  existing,_,_:=ui.NewProc("FindWindowW").Call(uintptr(unsafe.Pointer(cls)),0)
  if existing!=0{ui.NewProc("ShowWindow").Call(existing,9);ui.NewProc("SetForegroundWindow").Call(existing);return}
@@ -183,7 +193,7 @@ func main(){
  c.size=uint32(unsafe.Sizeof(c))
  ui.NewProc("RegisterClassExW").Call(uintptr(unsafe.Pointer(&c)))
  sx,_,_:=ui.NewProc("GetSystemMetrics").Call(0);sy,_,_:=ui.NewProc("GetSystemMetrics").Call(1)
- root,_,_=create.Call(0,uintptr(unsafe.Pointer(cls)),uintptr(unsafe.Pointer(ptr("AirLace"))),0x00ca0000,(sx-476)/2,(sy-382)/2,476,382,0,0,instance,0)
+ root,_,_=create.Call(0,uintptr(unsafe.Pointer(cls)),uintptr(unsafe.Pointer(ptr("AirLace"))),0x00ca0000,(sx-476)/2,(sy-440)/2,476,440,0,0,instance,0)
  if root==0{return}
  smallFont=font(-17,400);bigFont=font(-26,650);pinFont=font(-21,600)
  control("STATIC","AIRLACE     /     RECEBER INTERNET",26,18,404,24,0,smallFont)
@@ -194,9 +204,13 @@ func main(){
  action=control("BUTTON","Pausar",203,217,232,42,1,smallFont)
  startupButton=control("BUTTON","Iniciar com o Windows",26,269,305,40,3,smallFont)
  control("BUTTON","Sair",342,269,93,40,4,smallFont)
+ updateButton=control("BUTTON","Atualizações",26,321,409,42,5,smallFont)
+ updateLabel()
  autorun=installed()
  startupText()
- if len(os.Args)>1&&os.Args[1]=="--automatic"{ui.NewProc("ShowWindow").Call(root,7)}else{ui.NewProc("ShowWindow").Call(root,5);refreshStartup()}
+ if len(os.Args)>1&&os.Args[1]=="--automatic"{ui.NewProc("ShowWindow").Call(root,7)}else{ui.NewProc("ShowWindow").Call(root,5);refreshStartup();startUpdateCheck(false)
+  if len(os.Args)==3&&os.Args[1]=="--after-update"&&!autorun{if path,e:=os.Executable();e==nil{messageBox("AirLace atualizado. Para abrir esta edição novamente, use:\n"+path,0x40)}}
+ }
  go run()
  var m message
  for{
@@ -207,4 +221,6 @@ func main(){
    ui.NewProc("DispatchMessageW").Call(uintptr(unsafe.Pointer(&m)))
   }
  }
+ if updateCancel!=nil{updateCancel()}
+ launchPendingUpdate()
 }

@@ -1,6 +1,6 @@
 # Assinatura do AirLace
 
-O pacote de distribuição é `br.app.linkkeep`. A primeira versão desta série foi 2.1.1 (código 14); a prévia 2.4.1 usa o código 18. Para publicar outra versão, parta desta série, aumente o versionCode e atualize o versionName. Preserve o identificador, o certificado e os dados do aplicativo. O nome comercial mudou de LinkKeep para AirLace; o alias do Keystore, as preferências, o SSID DIRECT-LK e a identidade do receptor Windows foram mantidos. O namespace Java permanece compatível com os métodos JNI. Builds locais de desenvolvimento usam o sufixo .dev.
+O pacote de distribuição é `br.app.linkkeep`. A primeira versão desta série foi 2.1.1 (código 14); a prévia 2.4.2 usa o código 19. Para publicar outra versão, parta desta série, aumente o versionCode e atualize o versionName. Preserve o identificador, o certificado e os dados do aplicativo. O nome comercial mudou de LinkKeep para AirLace; o alias do Keystore, as preferências, o SSID DIRECT-LK e a identidade do receptor Windows foram mantidos. O namespace Java permanece compatível com os métodos JNI. Builds locais de desenvolvimento usam o sufixo .dev.
 
 A identidade de distribuição é RSA de 4096 bits, alias linkkeep. A impressão digital pública SHA-256 do certificado está em [signing/android-cert.sha256](../signing/android-cert.sha256). O arquivo SHA256SUMS.txt de cada publicação verifica os pacotes individuais e muda a cada compilação.
 
@@ -13,7 +13,7 @@ Proteja o acesso de escrita ao repositório e revise mudanças de workflows e sc
 Use o Android SDK Build Tools e compare o SHA-256 do certificado com o arquivo acima.
 
 ```sh
-apksigner verify --verbose --print-certs AirLace-v2.4.1-release.apk
+apksigner verify --verbose --print-certs AirLace-v2.4.2-release.apk
 ```
 
 ## Segurança do compartilhamento
@@ -29,3 +29,7 @@ O QR de Wi-Fi contém a senha compartilhada. Evite expor a tela a terceiros. A a
 ## Perfis e segredos locais
 
 AES-GCM usa nonce aleatório e dados autenticados que vinculam cada valor ao seu escopo. Android Keystore guarda a chave; erro de leitura não gera automaticamente uma nova identidade. A migração grava o envelope protegido antes de usar o valor legado. As configurações e pares de chaves são preservados, mas não há garantia de leitura em firmwares com Keystore defeituoso. Não desinstale a edição oficial. Consulte PORTAIS.md.
+
+## Manifesto assinado de atualização
+
+O CI assina AirLace-update.json com RSA/SHA-256 e a mesma identidade permanente em uma etapa separada. O envelope contém o payload em Base64, a assinatura e o certificado DER; o payload assinado vincula a versão, o código Android, a tag (inclusive -preview), as notas e os hashes/tamanhos do APK e EXE. Android e Windows fixam o SHA-256 do certificado. O script usa a chave decifrada somente em memória. O manifesto assinado e os binários devem ser copiados integralmente à release pública. O SHA256SUMS.txt sozinho não autentica a origem. A verificação do manifesto não substitui Authenticode nem a verificação do APK pelo Android. Não altere o pin nem reutilize o código de versão.

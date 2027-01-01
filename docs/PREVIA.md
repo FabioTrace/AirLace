@@ -1,14 +1,10 @@
-## AirLace 2.4.1 — nova identidade
+# AirLace 2.4.2 — atualizações integradas
 
-AirLace é a evolução do LinkKeep. Esta prévia parte da edição 2.4.0 publicada e altera a identidade visual e a apresentação, preservando a lógica de acesso, os protocolos, as autorizações locais, os perfis de portal e a assinatura.
+- Verificação das releases públicas, incluindo prévias por padrão e canal estável opcional.
+- Aviso de versão nova ao abrir; sem serviço de atualização permanente.
+- Download sob demanda, progresso e cancelamento.
+- Manifesto RSA/SHA-256 assinado pela identidade permanente. Hash e tamanho verificados nos dois clientes; Android verifica também pacote, versão, certificado e solicita a instalação ao sistema.
+- Windows abre a nova edição de uma pasta protegida após desligar o adaptador anterior; o início automático existente continua opcional, com confirmação de atualização da cópia.
+- Preservados os protocolos, pacote Android br.app.linkkeep, perfis, pareamentos, estado de pausa e recursos de conectividade da 2.4.1.
 
-- Nome AirLace nas interfaces Android, Fire TV e Windows, notificações e arquivos da release.
-- Ícone aprovado adaptado para launcher, tema monocromático, banner de TV e ICO com múltiplos tamanhos.
-- Atualização assistida da cópia de início automático do Windows, mantendo a tarefa e os dados anteriores.
-- Validação dos recursos da marca, certificado, pacote, versão, testes automatizados, lint e hashes dos arquivos.
-
-Instale o APK sobre o LinkKeep oficial, sem desinstalar nem apagar os dados. O pacote permanece `br.app.linkkeep`, o SSID permanece DIRECT-LK e a identidade do receptor Windows e as chaves locais permanecem compatíveis. A instalação dos receptores antigos pode ser atualizada separadamente.
-
-A versão 2.4.0 introduziu monitoramento de redes autorizadas, aprendizado de formulários HTTPS simples, revalidação com tokens novos, armazenamento criptografado, e preservou o portal WiFiLivreSP. Consulte [PORTAIS.md](PORTAIS.md). Portais complexos, CAPTCHA, SMS, pagamentos, aceite interativo e HTTP sem TLS requerem login manual. Compartilhe somente quando autorizado. Pareamento inicial TOFU; o EXE não possui Authenticode.
-
-**Validação física pendente:** Android, Fire TV, Windows, portal integrado e perfis personalizados. As verificações automatizadas são obrigatórias antes de publicar a prévia.
+Esta é uma prévia. Instale a 2.4.2 sobre a edição oficial anterior, sem desinstalar. O atualizador poderá detectar versões posteriores quando forem publicadas no repositório público com o manifesto assinado. A validação física de instalação, permissões e atualização ponta a ponta ainda é necessária. Não use APK debug nem habilite fontes desconhecidas globalmente. O EXE continua sem Authenticode.

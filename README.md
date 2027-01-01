@@ -6,15 +6,15 @@ Anteriormente LinkKeep. Acesso contínuo à internet.
 
 Autenticação, monitoramento e compartilhamento de internet por Wi-Fi, sem root. O AirLace monitora redes Wi-Fi explicitamente autorizadas, mantém o perfil integrado WiFiLivreSP (Aruba/HPE), aprende formulários HTTPS simples sob demanda e oferece um túnel local WireGuard para receptores autorizados.
 
-## Versão 2.4.1 — prévia
+## Versão 2.4.2 — prévia
 
-A prévia 2.4.1 somente deve ser utilizada a partir da publicação assinada na seção **Releases** do repositório. Use os arquivos oficiais:
+A prévia 2.4.2 somente deve ser utilizada a partir da publicação assinada na seção **Releases** do repositório. Use os arquivos oficiais:
 
 | Plataforma | Arquivo |
 |---|---|
-| Android / Fire TV (ARM) | `AirLace-v2.4.1-release.apk` |
+| Android / Fire TV (ARM) | `AirLace-v2.4.2-release.apk` |
 | Windows 10 / 11 x64 | `AirLace-Windows-x64.exe` |
-| Verificação de integridade | `SHA256SUMS.txt` |
+| Verificação de integridade | `SHA256SUMS.txt` e `AirLace-update.json` |
 | Migração opcional de versões antigas | `Migrar-AirLace.cmd` |
 
 O APK de distribuição conserva o pacote `br.app.linkkeep` e o certificado permanente. Para atualizar uma instalação oficial, instale por cima sem desinstalar. Atualize primeiro o transmissor, depois os receptores. Não substitua a edição oficial por um build debug.
@@ -52,7 +52,7 @@ O perfil do portal implementado não representa compatibilidade com todos os por
 
 Telefone, credenciais de portais, chaves privadas do túnel e senha do grupo são protegidos pelo Android Keystore/AES-GCM no dispositivo; não há upload automático de diagnósticos. O aplicativo não oferece anonimato nem substitui HTTPS. O túnel não encaminha IPv6, ICMP, multicast ou descoberta de dispositivos na LAN. O receptor Windows mantém outras rotas locais e IPv6. Outra VPN pode interromper a recepção.
 
-Os serviços em segundo plano dependem do firmware, das permissões e das políticas de energia. O compartilhamento pode depender da banda e da coexistência de Wi-Fi e Wi-Fi Direct. O CI exige compilação, testes, lint e assinatura antes de publicar a prévia 2.4.1; o comportamento nos aparelhos físicos e em novos portais ainda precisa de validação. O executável Windows não possui assinatura Authenticode.
+Os serviços em segundo plano dependem do firmware, das permissões e das políticas de energia. O compartilhamento pode depender da banda e da coexistência de Wi-Fi e Wi-Fi Direct. O CI exige compilação, testes, lint e assinatura antes de publicar a prévia 2.4.2; o comportamento nos aparelhos físicos e em novos portais ainda precisa de validação. O executável Windows não possui assinatura Authenticode.
 
 Não publique arquivos de diagnóstico brutos, capturas de tela pessoais, configurações de VPN, senhas, números de telefone, identificadores ou chaves. Veja [SECURITY.md](SECURITY.md) e o [guia de diagnóstico](docs/DIAGNOSTICO.md).
 
@@ -70,3 +70,7 @@ gradle :app:testReleaseUnitTest :app:assembleRelease :app:lintRelease
 ```
 
 Os componentes nativos usam [wireguard-go](https://git.zx2c4.com/wireguard-go/) e [gVisor](https://gvisor.dev/). Os avisos das dependências acompanham os artefatos. A chave de distribuição nunca deve ser incluída nos fontes. Builds de desenvolvimento não substituem a edição assinada oficial.
+
+## Atualizações integradas
+
+A partir da 2.4.2, abra **Atualizações** no Android, Fire TV ou Windows. As prévias são incluídas por padrão; desative a opção para receber apenas versões estáveis. O aplicativo consulta as releases públicas do AirLace, verifica o manifesto assinado e confirma o tamanho e o SHA-256 do arquivo. No Android/TV, confere também pacote, código de versão e certificado do APK e pede confirmação no instalador do sistema. No Windows, baixa em um diretório protegido e pede confirmação antes de abrir a nova edição. Veja [ATUALIZACOES.md](docs/ATUALIZACOES.md). A primeira instalação da 2.4.2 ainda exige atualizar pelo método anterior.

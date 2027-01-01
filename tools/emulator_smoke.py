@@ -53,7 +53,7 @@ def main():
     time.sleep(1)
     nodes = screen()
     assert find(nodes, text="AirLace") is not None, "dashboard missing"
-    assert find(nodes, text="v2.4.1") is not None, "version incorrect"
+    assert find(nodes, text="v2.4.2") is not None, "version incorrect"
     assert find(nodes, content="Telefone usado no registro") is not None, "phone input missing"
     assert find(nodes, text="Diagnóstico de rede  ▾") is not None, "diagnostic missing"
     print("PASS one-screen dashboard after dismissing optional onboarding")

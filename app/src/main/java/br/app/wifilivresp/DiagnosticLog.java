@@ -35,7 +35,7 @@ final class DiagnosticLog {
                 .putLong("started_elapsed", elapsed).putLong("duration_ms", minutes * 60_000L)
                 .commit();
         try (FileOutputStream out = new FileOutputStream(file(c), false)) {
-            out.write(("AirLace v2.4.1 diagnostic (local-only)\n"
+            out.write(("AirLace v"+UpdateChecks.version(c)+" diagnostic (local-only)\n"
                     + "Timing: local timestamp and monotonic offset from start\n"
                     + "Privacy: no phone, SSID, IP, MAC, cookie, token, query or notification text\n")
                     .getBytes(StandardCharsets.UTF_8));

@@ -16,9 +16,16 @@ printf '%s  %s\n' "$expected" "$dir/cert.der" | sha256sum -c -
 "$tools/apksigner" sign --ks "$dir/identity.p12" --ks-type PKCS12 --ks-key-alias linkkeep \
   --ks-pass env:LINKKEEP_RELEASE_PASSWORD --key-pass env:LINKKEEP_RELEASE_PASSWORD \
   --out "$dir/signed.apk" "$dir/aligned.apk"
-unset LINKKEEP_RELEASE_PASSWORD
 "$tools/apksigner" verify --verbose --print-certs "$dir/signed.apk" | tee "$dir/verification"
 [[ $(grep -c 'certificate SHA-256 digest:' "$dir/verification") == 1 ]]
 grep -Fx "Signer #1 certificate SHA-256 digest: $expected" "$dir/verification"
 "$tools/zipalign" -c -P 16 4 "$dir/signed.apk"
 mv "$dir/signed.apk" "AirLace-v$VERSION-release.apk"
+
+version_code=$(sed -n 's/^ *versionCode \([0-9][0-9]*\)/\1/p' app/build.gradle)
+[[ "$version_code" =~ ^[0-9]+$ ]]
+python3 tools/update-envelope.py --version "$VERSION" --code "$version_code" \
+  --tag "airlace-v$VERSION-preview" --apk "AirLace-v$VERSION-release.apk" \
+  --exe AirLace-Windows-x64.exe --cert "$dir/cert.der" --identity "$dir/identity.p12" \
+  --output AirLace-update.json
+unset LINKKEEP_RELEASE_PASSWORD

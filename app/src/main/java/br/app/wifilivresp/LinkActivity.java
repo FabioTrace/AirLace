@@ -39,6 +39,7 @@ public final class LinkActivity extends Activity {
                 || c.getPackageManager().hasSystemFeature("amazon.hardware.fire_tv")
                 || Build.MODEL.startsWith("AFT");
     }
+    private Button updatesButton;
     @Override public void onCreate(Bundle saved){
         super.onCreate(saved);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
@@ -85,6 +86,7 @@ public final class LinkActivity extends Activity {
             }).show());
         connect=button(receivePanel,"Conectar",v->connect());
         label(receivePanel,"Permita a VPN local uma vez. A conexão volta sozinha e pausa em outras redes. Outra VPN pode interromper a recepção.",13,DIM);
+        updatesButton=button(root,"Atualizações",v->startActivity(new Intent(this,UpdateActivity.class)));
         if(!tv)button(root,"Voltar ao painel",v->finish());
         select(!canHost || ReceiveService.live!=null || (ShareService.live==null && !SettingsStore.enabled(this) && !tv &&
                 LinkCore.data(this).contains("trusted")));
@@ -306,6 +308,7 @@ public final class LinkActivity extends Activity {
     };
     @Override protected void onResume(){
         super.onResume();visible=true;
+        UpdateChecks.badge(this,updatesButton);
         if(looking)discoveryEnd=SystemClock.elapsedRealtime()+90000;
         main.post(refresh);
     }
